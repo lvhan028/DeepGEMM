@@ -45,10 +45,10 @@ get_symm_buffer_size_for_mega_moe(
     DG_HOST_ASSERT(num_experts % num_ranks == 0);
     DG_HOST_ASSERT(num_shared_experts >= 0);
 
-    // SiTU is implemented by the SM100 FP8xFP4/FP8xFP8/NVFP4 MegaMoE kernel.
+    // SiTU is implemented by the SM100 FP8xFP4/MXFP4/NVFP4 MegaMoE kernel.
     const auto mma_kind = parse_mma_kind(mma_type);
     DG_HOST_ASSERT(parse_activation(activation) != MegaMoEActivation::SiTU or
-                   mma_kind == MmaKind::MXFP8FP4 or mma_kind == MmaKind::NVFP4);
+                   mma_kind == MmaKind::MXFP8FP4 or mma_kind == MmaKind::MXFP4 or mma_kind == MmaKind::NVFP4);
     DG_HOST_ASSERT(num_shared_experts >= 0);
 
     // Ring capacity: worst-case live pool blocks over all candidate BLOCK_M; mirrors the kernel assert.
@@ -243,7 +243,7 @@ static void fp8_fp4_mega_moe(
     DG_HOST_ASSERT(not use_shuffled_weights or mma_kind == MmaKind::NVFP4);
     const auto activation_kind = parse_activation(activation);
     DG_HOST_ASSERT(activation_kind != MegaMoEActivation::SiTU or
-                   mma_kind == MmaKind::MXFP8FP4 or mma_kind == MmaKind::NVFP4);
+                   mma_kind == MmaKind::MXFP8FP4 or mma_kind == MmaKind::MXFP4 or mma_kind == MmaKind::NVFP4);
     DG_HOST_ASSERT(activation_kind != MegaMoEActivation::SiTU or not activation_clamp_opt.has_value());
     // K3 SiTU config (activation_situ_{beta,linear_beta}). Passed to the kernel as template
     // parameters: it only takes its equal-transform shortcut for this pair, and computes the
